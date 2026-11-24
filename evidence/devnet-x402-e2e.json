@@ -1,37 +1,80 @@
 {
-  "at": "2026-11-24T08:31:36.896Z",
+  "at": "2026-11-24T09:07:33.098Z",
   "rpc_host": "api.devnet.solana.com",
   "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
   "asset_note": "self-minted devnet test token, no value",
   "steps": [
     {
       "step": "fee_payer_balance",
-      "lamports": "0"
+      "lamports": "4995941320"
     },
     {
-      "step": "faucet_airdrop_failed",
-      "error": "devnet RPC faucet refused airdrop (HTTP error (410): Gone). Fund Gd46GMQxSg9oTG3HXKJp82iJn72jArQgV58yg2ZBAEcG with devnet SOL via https://faucet.solana.com (needs a GitHub sign-in) and re-run."
+      "step": "token_balances_before",
+      "payer": "10000000",
+      "pay_to": "0"
     },
     {
-      "step": "challenge_402",
-      "asset": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
-      "amount": "2000",
-      "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
-    },
-    {
-      "step": "official_client_built_signed_payment",
-      "x402Version": 2,
-      "payload_keys": [
-        "transaction"
-      ],
-      "tx_base64_len": 664
-    },
-    {
-      "step": "paywall_gate_with_official_facilitator",
-      "kind": "rejected",
+      "step": "unpaid_request",
       "status": 402,
-      "reason": "invalid_exact_svm_recipient_ata_missing",
-      "message": "Simulation failed: \"InvalidAccountForFee\"; recipient ATA BTEmBRBkmiGVr8NDaXh8Dx24grEav7vRG9pNaNEySb47 was not found during diagnostic lookup"
+      "has_payment_required_header": true
+    },
+    {
+      "step": "facilitator_verify",
+      "isValid": true,
+      "invalidReason": null,
+      "payer": "HDpJLacFyJ3zvWq4ZfL4Q6dRfSZ99ucxdGwkdG6nxVFU"
+    },
+    {
+      "step": "facilitator_settle",
+      "success": true,
+      "errorReason": null,
+      "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+      "signature": "59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84",
+      "explorer": "https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet"
+    },
+    {
+      "step": "x402_settled",
+      "transaction": "59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84"
+    },
+    {
+      "step": "paid_request",
+      "status": 200,
+      "verdict": "REVISE",
+      "violations": [
+        "tidelamp_left_hand"
+      ],
+      "settlement": {
+        "success": true,
+        "transaction": "59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84",
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "payer": "HDpJLacFyJ3zvWq4ZfL4Q6dRfSZ99ucxdGwkdG6nxVFU"
+      }
+    },
+    {
+      "step": "token_balances_after",
+      "payer": "9998000",
+      "pay_to": "2000",
+      "finality": "finalized"
+    },
+    {
+      "step": "x402_replay"
+    },
+    {
+      "step": "replay_same_payment",
+      "status": 200,
+      "replay_header": "1",
+      "balances": {
+        "payer": "9998000",
+        "pay_to": "2000"
+      }
+    },
+    {
+      "step": "x402_rejected",
+      "reason": "payment_already_used"
+    },
+    {
+      "step": "reuse_for_different_request",
+      "status": 409
     }
   ],
   "cluster": "devnet",
@@ -41,7 +84,45 @@
     "pay_to": "2E7DskzLQy2aFsWAnfLLJFzP8PCaNEf364X8rA1VRY4z",
     "mint": "8vi7kaNm3t5vAGbSBcB6jNKtJXnyrDpwBFMtpPt6BvU1"
   },
-  "blocker": "devnet RPC faucet refused airdrop (HTTP error (410): Gone). Fund Gd46GMQxSg9oTG3HXKJp82iJn72jArQgV58yg2ZBAEcG with devnet SOL via https://faucet.solana.com (needs a GitHub sign-in) and re-run.",
-  "interop": "verify reached devnet and rejected the unfunded payment (expected); no settlement",
-  "result": "BLOCKED_NO_FAUCET_SOL"
+  "registry_registration": "none: this e2e never touches the MPL Agent Registry",
+  "facilitator_verify": {
+    "isValid": true,
+    "payer": "HDpJLacFyJ3zvWq4ZfL4Q6dRfSZ99ucxdGwkdG6nxVFU"
+  },
+  "facilitator_settle": {
+    "success": true,
+    "transaction": "59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84",
+    "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+    "payer": "HDpJLacFyJ3zvWq4ZfL4Q6dRfSZ99ucxdGwkdG6nxVFU"
+  },
+  "x402_payment_signature": "59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84",
+  "explorer": "https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet",
+  "balance_delta_pay_to": "2000",
+  "result": "PASS",
+  "setup_note": "Fee payer funded by Nico with devnet SOL (faucet.solana.com) on 24 Nov 2026 ~10:05 Europe/Rome; airdrop signature not captured by this script. Setup txs below ran in the first attempt (10:0x), which then stopped at the client spend-control check (non-default asset) before any payment; the script was fixed to allow only this test mint capped at 2000 atomic units.",
+  "signatures": [
+    {
+      "label": "create_test_mint",
+      "signature": "NpBzMure9FpWau9kNaosiyFmBS1QyHf9KSTg76ty3MPdWQuADBFaiQWnd5KNGRpPLhTKsQFWr22HFxuzs9oL9h4",
+      "explorer": "https://explorer.solana.com/tx/NpBzMure9FpWau9kNaosiyFmBS1QyHf9KSTg76ty3MPdWQuADBFaiQWnd5KNGRpPLhTKsQFWr22HFxuzs9oL9h4?cluster=devnet",
+      "confirmation": "finalized",
+      "err": null
+    },
+    {
+      "label": "create_atas_and_mint_10_ckUSD-dev",
+      "signature": "2KREw8QyScC3wxtpCxQ4mN19XwGDp25qVVoNrFoP7GsUWeU16oqddrmFUnekowE87i7qq6WbwXWqs4bq4fybbfQJ",
+      "explorer": "https://explorer.solana.com/tx/2KREw8QyScC3wxtpCxQ4mN19XwGDp25qVVoNrFoP7GsUWeU16oqddrmFUnekowE87i7qq6WbwXWqs4bq4fybbfQJ?cluster=devnet",
+      "confirmation": "finalized",
+      "err": null
+    },
+    {
+      "label": "x402_payment",
+      "signature": "59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84",
+      "explorer": "https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet",
+      "confirmation": "finalized",
+      "err": null
+    }
+  ],
+  "mpl_agent_registry": "not touched (no registration)",
+  "usdc_devnet": "not needed: payment asset is a self-minted devnet test token (ckUSD-dev, 6 dp, no value); Circle devnet faucet not used"
 }

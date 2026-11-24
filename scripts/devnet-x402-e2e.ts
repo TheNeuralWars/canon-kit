@@ -32,7 +32,9 @@ import { devnetKey, readState, writeState } from './devnet-keys.js';
 const RPC_URL = process.env.SOLANA_RPC_URL ?? 'https://api.devnet.solana.com';
 const PRICE = '2000'; // 0.002 ckUSD-dev
 const ev: Record<string, unknown> = { at: new Date().toISOString(), rpc_host: new URL(RPC_URL).host, network: SOLANA_DEVNET, asset_note: 'self-minted devnet test token, no value', steps: [] as unknown[] };
+const link = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 const step = (s: Record<string, unknown>) => {
+  if (typeof s.signature === 'string') s.explorer = link(s.signature);
   (ev.steps as unknown[]).push(s);
   console.log(JSON.stringify(s));
 };
@@ -145,8 +147,23 @@ const before = { payer: await tokBal(payerAta), pay_to: await tokBal(payToAta) }
 step({ step: 'token_balances_before', ...before });
 
 // 3) canon-kit server with the official exact SVM facilitator (in-process, devnet only)
-const facilitator = await createDevnetSvmFacilitator({ feePayerSecretKey: devnetKey('fee-payer').bytes, rpcUrl: RPC_URL });
-const requirements = devnetRequirements({ payTo: payTo.address, feePayer: facilitator.feePayer, amount: PRICE, asset: mintSigner.address, decimals: 6 });
+const rawFacilitator = await createDevnetSvmFacilitator({ feePayerSecretKey: devnetKey('fee-payer').bytes, rpcUrl: RPC_URL });
+const facilitator = {
+  ...rawFacilitator,
+  verify: async (p: any, r: any) => {
+    const v = await rawFacilitator.verify(p, r);
+    ev.facilitator_verify = v;
+    step({ step: 'facilitator_verify', isValid: v.isValid, invalidReason: v.invalidReason ?? null, payer: v.payer ?? null });
+    return v;
+  },
+  settle: async (p: any, r: any) => {
+    const st = await rawFacilitator.settle(p, r);
+    ev.facilitator_settle = st;
+    step({ step: 'facilitator_settle', success: st.success, errorReason: st.errorReason ?? null, network: st.network, ...(st.transaction ? { signature: st.transaction } : {}) });
+    return st;
+  },
+};
+const requirements = devnetRequirements({ payTo: payTo.address, feePayer: rawFacilitator.feePayer, amount: PRICE, asset: mintSigner.address, decimals: 6 });
 const canonFile = DEFAULT_CANON;
 const server = createCanonServer({
   cc: compileCanon(loadCanonFile(canonFile)),
@@ -164,9 +181,20 @@ try {
   const r0 = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
   step({ step: 'unpaid_request', status: r0.status, has_payment_required_header: !!r0.headers.get('payment-required') });
 
+  ev.registry_registration = 'none: this e2e never touches the MPL Agent Registry';
   // 5) the agent pays with the official x402 client and retries automatically
-  const client = new x402Client().register(SOLANA_DEVNET, new ExactSvmScheme(payer, { rpcUrl: RPC_URL }));
-  const paidFetch = wrapFetchWithPayment(fetch, client);
+  // spend control: allow ONLY our devnet test mint, capped at exactly the advertised price
+  const client = x402Client.fromConfig({
+    schemes: [{ network: SOLANA_DEVNET, client: new ExactSvmScheme(payer, { rpcUrl: RPC_URL }) }],
+    spendControls: { allowedAssets: [{ network: SOLANA_DEVNET, asset: mintSigner.address, maxAmountPerPayment: PRICE }] },
+  });
+  let lastSig: string | null = null;
+  const capturingFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const h = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+    if (h.get('payment-signature')) lastSig = h.get('payment-signature');
+    return fetch(input, init);
+  }) as typeof fetch;
+  const paidFetch = wrapFetchWithPayment(capturingFetch, client);
   const r1 = await paidFetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
   const j1 = (await r1.json()) as any;
   const pr = r1.headers.get('payment-response');
@@ -180,6 +208,16 @@ try {
   step({ step: 'token_balances_after', ...after, finality });
   ev.balance_delta_pay_to = (BigInt(after.pay_to) - BigInt(before.pay_to)).toString();
   if (ev.balance_delta_pay_to !== PRICE) throw new Error(`payTo delta ${ev.balance_delta_pay_to} != ${PRICE}`);
+  // 6) replay the exact same payment: served from cache, no new tx, no balance change
+  if (lastSig) {
+    const r2 = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'payment-signature': lastSig }, body });
+    const after2 = { payer: await tokBal(payerAta), pay_to: await tokBal(payToAta) };
+    step({ step: 'replay_same_payment', status: r2.status, replay_header: r2.headers.get('x-canon-kit-replay'), balances: after2 });
+    if (r2.status !== 200 || r2.headers.get('x-canon-kit-replay') !== '1' || after2.pay_to !== after.pay_to) throw new Error('replay check failed');
+    const r3 = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'payment-signature': lastSig }, body: JSON.stringify({ prompt: 'A different scene.' }) });
+    step({ step: 'reuse_for_different_request', status: r3.status });
+    if (r3.status !== 409) throw new Error('reuse check failed');
+  } else step({ step: 'replay_skipped', reason: 'payment header not captured' });
   ev.result = 'PASS';
 } catch (e) {
   ev.result = 'FAIL';

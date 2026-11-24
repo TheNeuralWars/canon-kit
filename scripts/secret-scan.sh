@@ -18,7 +18,6 @@ PATTERNS=(
   'AKIA[0-9A-Z]{16}'
   'AIza[0-9A-Za-z_-]{35}'
   '\[ *([0-9]{1,3} *, *){63}[0-9]{1,3} *\]'
-  '(^|[^A-Za-z0-9])[1-9A-HJ-NP-Za-km-z]{86,88}([^A-Za-z0-9]|$)'
   '(api[_-]?key|secret|password|private[_-]?key|token)["'"'"' ]*[:=] *["'"'"'][^"'"'"' ]{12,}'
 )
 fail=0
@@ -32,6 +31,12 @@ for f in "${FILES[@]}"; do
       echo "BLOCK: $f line(s) ${hits%,} match a secret pattern"; fail=1
     fi
   done
+  # 64-byte base58 strings: tx signatures are fine, Solana keypairs (or anything that is not 64 bytes) block.
+  if toks=$(grep -oEI -- '(^|[^A-Za-z0-9])[1-9A-HJ-NP-Za-km-z]{86,88}([^A-Za-z0-9]|$)' "$f" 2>/dev/null | grep -oE '[1-9A-HJ-NP-Za-km-z]{86,88}'); [[ -n "$toks" ]]; then
+    if ! printf '%s\n' "$toks" | node scripts/base58-keypair-check.mjs >/dev/null; then
+      echo "BLOCK: $f contains a base58 Solana keypair or non-signature 86-88 char base58 string"; fail=1
+    fi
+  fi
 done
 if [[ $fail -ne 0 ]]; then echo "secret-scan: FAILED"; exit 1; fi
 echo "secret-scan: clean (${#FILES[@]} files)"

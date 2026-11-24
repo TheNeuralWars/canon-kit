@@ -70,7 +70,7 @@ npm run devnet:probe   # read-only: MPL Agent Registry programs + sample identit
 npm run devnet:e2e     # faucet SOL → self-minted test token → official @x402/svm settle on devnet
 ```
 
-`devnet:e2e` needs a fee-payer funded with **devnet** SOL. The public RPC faucet is closed (HTTP 410); without SOL the script runs an *interop probe* instead: the official `@x402/svm` client builds and signs a real devnet payment, our Paywall pins it, and the official facilitator verifies it against devnet (and rejects it as unfunded — no settlement). See [`evidence/`](evidence/).
+`devnet:e2e` needs a fee-payer funded with **devnet** SOL (the public RPC faucet is closed, HTTP 410; use https://faucet.solana.com). It mints a valueless devnet test token, pays a real x402 request through the official `@x402/svm` client + facilitator, and checks replay/reuse. Without SOL it falls back to an unfunded *interop probe* (verify only). Last run: **PASS**, settled on devnet — see [`evidence/devnet-x402-e2e.json`](evidence/devnet-x402-e2e.json).
 
 ## Modules
 
