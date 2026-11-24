@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { decodePaymentRequiredHeader, decodePaymentResponseHeader, encodePaymentSignatureHeader } from '@x402/core/http';
 import { x402HTTPClient } from '@x402/core/http';
 import { x402Client } from '@x402/core/client';
-import { Paywall, TestFacilitator, TestPayer, assertNonMainnet, assertDevnetRpc, SOLANA_MAINNET, SOLANA_DEVNET, MainnetBlockedError, paymentIdOf, MAX_PAYMENT_HEADER_BYTES, GENESIS } from '../src/x402/index.js';
+import { Paywall, TestFacilitator, TestPayer, assertNonMainnet, assertDevnetRpc, SOLANA_MAINNET, SOLANA_DEVNET, SOLANA_TESTNET, ALLOWED_NETWORKS, MainnetBlockedError, paymentIdOf, MAX_PAYMENT_HEADER_BYTES, GENESIS } from '../src/x402/index.js';
 import { testRequirements, devnetRequirements } from '../src/server/config.js';
 
 const resource = { url: 'http://localhost/v1/canon/check', description: 't', mimeType: 'application/json' };
@@ -19,12 +19,21 @@ describe('x402: network guard', () => {
   test('mainnet requirements are refused at construction', () => {
     assert.throws(() => new Paywall({ facilitator: new TestFacilitator(), requirements: { ...testRequirements(), network: SOLANA_MAINNET }, resource }), MainnetBlockedError);
   });
-  for (const n of ['solana', 'solana-mainnet', 'eip155:8453', 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp']) test(`assertNonMainnet rejects ${n}`, () => assert.throws(() => assertNonMainnet(n), MainnetBlockedError));
+  for (const n of ['solana', 'solana-mainnet', 'eip155:8453', 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', SOLANA_TESTNET, 'solana-testnet']) test(`assertNonMainnet rejects ${n}`, () => assert.throws(() => assertNonMainnet(n), MainnetBlockedError));
+  test('allowlist is exactly devnet + offline test ledger (no testnet)', () => {
+    assert.deepEqual([...ALLOWED_NETWORKS].sort(), ['canonkit:test', SOLANA_DEVNET].sort());
+  });
+  test('testnet requirements are refused at construction', () => {
+    assert.throws(() => new Paywall({ facilitator: new TestFacilitator(), requirements: { ...testRequirements(), network: SOLANA_TESTNET }, resource }), /devnet only/);
+  });
   test('devnet and test networks are allowed', () => {
     assert.doesNotThrow(() => assertNonMainnet(SOLANA_DEVNET));
     assert.doesNotThrow(() => assertNonMainnet('canonkit:test'));
   });
   const rpcStub = (genesis: string) => (async () => new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: genesis }))) as typeof fetch;
+  test('RPC genesis check: testnet RPC is refused', async () => {
+    await assert.rejects(assertDevnetRpc('https://rpc.example', rpcStub(GENESIS.testnet + 'xyz')), /testnet — canon-kit v0 is devnet only/);
+  });
   test('RPC genesis check: devnet ok, mainnet + unknown refused', async () => {
     assert.equal(await assertDevnetRpc('https://rpc.example', rpcStub(GENESIS.devnet)), 'devnet');
     await assert.rejects(assertDevnetRpc('https://rpc.example', rpcStub(GENESIS.mainnet + 'abc')), /mainnet-beta/);

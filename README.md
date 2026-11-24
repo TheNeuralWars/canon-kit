@@ -4,7 +4,7 @@
 
 canon-kit is an open-source (MIT) toolkit for *living canons*: a JSON canon bundle, a deterministic continuity checker, a read-only agent policy, an **x402 pay-per-query** middleware for Solana (devnet/test only in v0), pluggable inference (mock · local Ollama · Nosana) and a read-only **MPL Agent Registry** connector.
 
-> **Status:** v0.1.0 · private preview · `REVIEW: pending` (see [STATUS.md](STATUS.md)). Devnet/test only — mainnet is hard-blocked in code. The bundled canon is a **fictional sample** ("The Lantern Accord"), not any real IP.
+> **Status:** v0.1.0 · private preview · `REVIEW: approved` by October for the private kit (not a go-public OK; see [STATUS.md](STATUS.md)). Devnet only — mainnet and testnet are hard-blocked in code. The bundled canon is a **fictional sample** ("The Lantern Accord"), not any real IP.
 
 ## 30-second tour
 
@@ -39,7 +39,7 @@ canon-kit is an open-source (MIT) toolkit for *living canons*: a JSON canon bund
 
 ```bash
 npm ci
-npm test                       # 157 tests, offline, no keys, no network
+npm test                       # 162 tests, offline, no keys, no network
 npm run cli -- check "Ivo raises the Tidelamp in his right hand. A pistol gleams."
 ```
 
@@ -111,7 +111,7 @@ npm run devnet:e2e     # faucet SOL → self-minted test token → official @x40
 
 ## Safety defaults
 
-- **No mainnet.** `assertNonMainnet` on every requirement; every RPC is checked by genesis hash before use.
+- **Devnet only.** `assertNonMainnet` allows only Solana devnet and the offline `canonkit:test` ledger (mainnet and testnet refused); every RPC is checked by genesis hash before use.
 - **No spend.** Nosana adapter is inert unless `CANON_KIT_ALLOW_PAID_INFERENCE=1`; no job posting code exists.
 - **No keys in the repo.** Keypairs are refused if stored inside the repo or with loose permissions; `scripts/secret-scan.sh` runs in CI.
 - **No secrets in logs.** Payment headers are never logged; only payment ids and tx signatures.

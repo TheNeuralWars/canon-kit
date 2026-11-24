@@ -1,11 +1,14 @@
 # STATUS — canon-kit v0.1.0
 
-REVIEW: pending (October)
+REVIEW: approved (October, private) — `REVIEW_OCTOBER_CANONKIT_20261124.md` sha256 `2afc0c9af51198badd3b90f57cf4dfb580c134a13efc32807597f641007650d4`, 24 Nov 2026 09:42 Europe/Rome, reviewed HEAD `db6a408` / CI `45357665509`.
+> This approval covers the quality of the **private** kit only. It is **NOT OK A** (going public), and authorises no submissions, Nosana jobs or mainnet.
 Gate: Hermes CEO (QUALITY_BAR) · Decisions: Nico only
 Visibility: **PRIVATE** repo. Making it public = OK A (plan: week of 4 Jan 2027, after October review).
 Built: 24 Nov 2026 (Europe/Rome) by Hermes on the Goalchain VPS, under Nico's OK of 24 Nov 09:11 Rome (non-date-bound work).
 
-## Scope (PLAN_SOLANA_FUNDING v2 §2 / §5 / §9.2 — open-source core only)
+Plan: `PLAN_SOLANA_FUNDING.md` **v4** (sha256 `f69b87b8a3b546788f8fb7f0c5fc4382bdf60094f51e73ab7246a49f3b82f6d9`). Originally built against v2 §2 / §5 / §9.2; scope unchanged.
+
+## Scope (open-source core only)
 
 | Piece | State | Mocked vs real |
 |---|---|---|
@@ -26,7 +29,7 @@ NOT built (held for the Colosseum sprint, per plan §5): `canon_registry` Anchor
 
 ## Evidence (`evidence/`)
 
-- `test-run.txt` — `npm test`: **157 tests, 157 pass, 0 fail** (Node 22, VPS). Mutation checks: removing requirement pinning fails 2 tests; disabling pronoun carry-over fails 1.
+- `test-run.txt` — `npm test`: **162 tests, 162 pass, 0 fail** (after P2-1; was 157 at review) (Node 22, VPS). Mutation checks: removing requirement pinning fails 2 tests; disabling pronoun carry-over fails 1.
 - `smoke-test-mode.txt` — server smoke: `/health`, 402 + `PAYMENT-REQUIRED`, demo agent pays → 200 + settlement → replay (no 2nd charge) → 409 on reuse.
 - `registry-probe.json` — live devnet, read-only: both MPL Agent Registry programs executable; 3 identities sampled; PDA lookup matches on-chain identity.
 - `devnet-x402-e2e.json` — `result: BLOCKED_NO_FAUCET_SOL`. Interop probe: official `@x402/svm` client built + signed a real devnet USDC payment, Paywall pinned it, official facilitator verified against devnet → rejected as unfunded (`invalid_exact_svm_recipient_ata_missing`). **No devnet tx signatures yet.**
@@ -40,9 +43,15 @@ NOT built (held for the Colosseum sprint, per plan §5): `canon_registry` Anchor
 ## Safety checklist
 
 - [x] Repo created `--private`; nothing public.
-- [x] No mainnet code path (network allowlist + RPC genesis check).
+- [x] Devnet only: network allowlist = Solana devnet + offline `canonkit:test`; mainnet **and testnet** refused (allowlist + RPC genesis check). Testnet removed after October P2-1; no technical reason to keep it.
 - [x] Zero spend: no Nosana jobs, no paid RPC, no purchases.
 - [x] Devnet keypairs outside the repo (`/data/work/.canon-kit-devnet-keys`, 0700/0600); never printed.
 - [x] `scripts/secret-scan.sh` clean before push; also in CI.
 - [x] Sample canon fictional; no Neural Wars canon, no EPUB, no teaser.
 - [x] No revenue-share or investment language.
+
+## Review follow-ups (October P2s)
+
+- P2-1 done: Solana testnet removed from the allowlist; testnet requirements and testnet RPCs are refused (tests added; THREAT_MODEL T6, ARCHITECTURE, README updated).
+- P2-2 done: plan reference updated to v4; October approval recorded above.
+- P2-3 open (non-blocking): a short `examples/LICENSE` (CC0) notice before publishing — to do at OK A.

@@ -34,8 +34,8 @@ canon-kit is layered so that **safety and correctness never depend on the layer 
 | `policy` | Decide whether a tool call may run | allowlist only; path jail (`..`, abs, `~`, `%xx`, `\`, NUL, control chars); realpath re-check |
 | `agent` | Orchestrate plan → policy → read → check → critique | planner is deliberately naive; blast radius = 0 writes / network / exec / signatures |
 | `inference` | Optional natural-language critique | never alters `report`; output sanitised + capped; Nosana sends nothing with guard closed |
-| `x402` | Monetise `/v1/canon/check` | mainnet blocked; requirements pinned (anti-downgrade); settle **before** serve; idempotent replay; 409 on cross-request reuse; crash-resume without double charge |
-| `registry` | Discover agent identities | read-only RPC methods only; genesis-checked devnet |
+| `x402` | Monetise `/v1/canon/check` | devnet + offline test ledger only (mainnet and testnet blocked); requirements pinned (anti-downgrade); settle **before** serve; idempotent replay; 409 on cross-request reuse; crash-resume without double charge |
+| `registry` | Discover agent identities | read-only RPC methods only; genesis-checked devnet (testnet/mainnet refused) |
 
 ## Rule semantics (summary)
 

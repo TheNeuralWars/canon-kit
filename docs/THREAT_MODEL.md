@@ -1,4 +1,4 @@
-# Threat model (v0, devnet/test)
+# Threat model (v0, devnet + offline test ledger only)
 
 Assets: the payee's revenue, the payer's funds, the integrity of verdicts, the canon files, the host.
 Trust boundaries: HTTP client ↔ server; server ↔ facilitator/RPC; server ↔ model endpoint; canon author ↔ engine.
@@ -10,7 +10,7 @@ Trust boundaries: HTTP client ↔ server; server ↔ facilitator/RPC; server ↔
 | T3 | **Double spend / nonce reuse** | Facilitator side: on-chain tx can land once (devnet); test ledger tracks `payer:nonce` | nonce reuse test |
 | T4 | **Race**: same payment sent concurrently | per-payment lock; loser gets 409 `payment_in_flight` | concurrency test |
 | T5 | **Paid but not served** (handler crash after settle) | settled record written before serving; retry with same payment + request resumes without re-settling | crash-resume test |
-| T6 | **Mainnet by accident** | requirement network allowlist + RPC `getGenesisHash` check (mislabelled URLs refused) | network guard suite, registry mainnet refusal |
+| T6 | **Mainnet (or testnet) by accident** | requirement network allowlist = Solana devnet + `canonkit:test` only (mainnet and testnet refused by name and CAIP-2 id) + RPC `getGenesisHash` check: only the devnet genesis is accepted (mainnet, testnet and unknown genesis refused, so mislabelled URLs fail) | network guard suite (incl. testnet requirement + testnet RPC refusal), registry mainnet refusal |
 | T7 | **Malformed / oversized headers** | 16 KB cap, single header, base64/JSON decode guarded, x402 v2 only | 402 challenge suite |
 | T8 | **Facilitator outage** | 502 with lock released; no partial state | facilitator exception test |
 | T9 | **Prompt injection → tool abuse** | allowlist (read-only tools), path jail, realpath re-check; planner intentionally naive so policy is exercised | agent + policy suites |
