@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+# devnet keypairs live OUTSIDE the repo; never commit any keypair
+*keypair*.json
+id.json
+.canon-kit/
+evidence/junit.xml
+devnet-fee-payer.json
+devnet-payer.json
+devnet-pay-to.json
+devnet-mint.json

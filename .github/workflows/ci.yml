@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/secret-scan.sh
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: CLI smoke
+        run: |
+          node dist/cli/index.js validate
+          node dist/cli/index.js hash
+          node dist/cli/index.js check "Ivo Marr walks the Glass Harbor, the Tidelamp in his left hand." 
+# Devnet scripts (registry probe, x402 e2e) are NOT run in CI: they need network + faucet and are run manually.

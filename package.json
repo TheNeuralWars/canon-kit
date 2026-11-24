@@ -1,0 +1,59 @@
+{
+  "name": "canon-kit",
+  "version": "0.1.0",
+  "description": "Open-source canon toolkit for story worlds: deterministic continuity checker, read-only agent policy, x402 pay-per-query middleware (devnet/test only), pluggable inference (mock / Ollama / Nosana) and a read-only MPL Agent Registry connector.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "canon-kit": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./schema": "./dist/schema/index.js",
+    "./checker": "./dist/checker/index.js",
+    "./policy": "./dist/policy/index.js",
+    "./inference": "./dist/inference/index.js",
+    "./x402": "./dist/x402/index.js",
+    "./registry": "./dist/registry/index.js",
+    "./server": "./dist/server/index.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "nosana",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:ci": "node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/junit.xml \"test/**/*.test.ts\"",
+    "serve": "tsx src/server/main.ts",
+    "cli": "tsx src/cli/index.ts",
+    "scan:secrets": "bash scripts/secret-scan.sh",
+    "devnet:probe": "tsx scripts/registry-probe.ts",
+    "devnet:e2e": "tsx scripts/devnet-x402-e2e.ts"
+  },
+  "dependencies": {
+    "@metaplex-foundation/mpl-agent-registry": "0.2.6",
+    "@metaplex-foundation/umi": "1.6.0",
+    "@metaplex-foundation/umi-bundle-defaults": "1.6.0",
+    "@solana-program/token": "0.16.1",
+    "@solana/kit": "8.6.0",
+    "@x402/core": "2.32.0",
+    "@x402/fetch": "2.32.0",
+    "@x402/svm": "2.32.0"
+  },
+  "devDependencies": {
+    "@solana-program/system": "^0.14.1",
+    "@types/node": "^22.10.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

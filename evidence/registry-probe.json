@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-24T08:30:45.062Z",
+  "rpc_host": "api.devnet.solana.com",
+  "mode": "read-only",
+  "status": {
+    "cluster": "devnet",
+    "slot": 525730781,
+    "programs": [
+      {
+        "program": "1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p",
+        "label": "MPL Agent Identity",
+        "exists": true,
+        "executable": true,
+        "owner": "BPFLoaderUpgradeab1e11111111111111111111111"
+      },
+      {
+        "program": "TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S",
+        "label": "MPL Agent Tools",
+        "exists": true,
+        "executable": true,
+        "owner": "BPFLoaderUpgradeab1e11111111111111111111111"
+      }
+    ]
+  },
+  "sample_identities": [
+    {
+      "identity": "12tr4J46SxBNpPojTrH14fR86qoireU6tFpWSFk9u2xU",
+      "asset": "GmHsbN5JuCCkrsyjTY95YFkxe2tc7FvKhbAZ5nWQHPz3",
+      "version": "v2"
+    },
+    {
+      "identity": "13KMGtqN5xpsiKyd1RysWAUnEKV8gSxtGJac9HaNDWt4",
+      "asset": "9z5mGz2wcj4rHhQtvzNvFHvYxJi8A5yYWhX3SUFqUvLi",
+      "version": "v2"
+    },
+    {
+      "identity": "13Yj9Pu91x8AffZEbbMxDQNXEKYg1EG6ahaBPsaaCbLx",
+      "asset": "3zsRYU4eRWrcRmFi34wdRFhLdXK38ssGxjYi66RKhf2Y",
+      "version": "v2"
+    }
+  ],
+  "lookup_registered": {
+    "asset": "GmHsbN5JuCCkrsyjTY95YFkxe2tc7FvKhbAZ5nWQHPz3",
+    "registered": true,
+    "version": "v2",
+    "identityPda": "12tr4J46SxBNpPojTrH14fR86qoireU6tFpWSFk9u2xU",
+    "agentToken": "4W53ohDW7yPsSZPpDj62mEeB2keiU3iCm8YuTNNpPLEX"
+  },
+  "lookup_unregistered": {
+    "asset": "11111111111111111111111111111111",
+    "registered": false,
+    "version": null,
+    "identityPda": "Fpa4dzF95gVBye79oB1Rkya4VSBHccxxWimfNXD6maHt",
+    "agentToken": null
+  }
+}

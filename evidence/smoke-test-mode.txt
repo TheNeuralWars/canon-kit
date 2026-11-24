@@ -1,0 +1,49 @@
+## smoke (PAYMENT_MODE=test, offline ledger) 2026-11-24T08:33:44Z
+$ curl -s localhost:18787/health
+{
+  "ok": true,
+  "service": "canon-kit",
+  "version": "0.1.0",
+  "canon": {
+    "id": "lantern-accord-sample",
+    "hash": "sha256:c9f7d792c5ba206415ef6325bcafe5e310f31bcfb7743f9a2751e0f852daafbc"
+  },
+  "inference": {
+    "mode": "mock",
+    "live": false,
+    "network": false,
+    "cost": 0
+  },
+  "payments": {
+    "mode": "test",
+    "network": "canonkit:test",
+    "asset": "TEST-USDC",
+    "amount": "2000",
+    "pay_to": "canonkit-test-treasury"
+  },
+  "mainnet": false
+}
+$ curl -si -X POST localhost:18787/v1/canon/check (no payment)
+HTTP/1.1 402 Payment Required
+content-type: application/json; charset=utf-8
+content-length: 501
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+access-control-allow-origin: *
+access-control-allow-headers: content-type, payment-signature
+access-control-expose-headers: PAYMENT-REQUIRED, PAYMENT-RESPONSE, x-canon-kit-replay
+PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cDovLzEy…
+cache-control: private, no-store
+Date: Tue, 24 Nov 2026 08:33:44 GMT
+Connection: keep-alive
+
+$ BASE=http://127.0.0.1:18787 npx tsx scripts/demo-agent-test.ts
+1) unpaid → HTTP 402
+   PAYMENT-REQUIRED: 2000 TEST-USDC on canonkit:test → canonkit-test-treasury
+2) funded test payer 5c452aa7a872… on the offline ledger
+3) paid → HTTP 200 · settlement test:e33e28806953e5682e320ef8de7fb305c62910c3b92f34db · verdict REVISE
+   [high] tidelamp_left_hand: "Ivo Marr crosses the Glass Harbor, the Tidelamp in his right hand"
+   [high] no_firearms: "pistol"
+   critique: REVISE — 2 continuity issues: (mock, live=false)
+4) same payment again → HTTP 200 replay=1 (no second charge)
+5) same payment, different request → HTTP 409 payment_already_used

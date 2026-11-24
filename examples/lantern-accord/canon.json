@@ -1,0 +1,154 @@
+{
+  "schema": "canon-kit/canon@1",
+  "id": "lantern-accord-sample",
+  "title": "The Lantern Accord (fictional sample canon)",
+  "version": "1.0.0",
+  "fictional": true,
+  "license": "CC0-1.0",
+  "tags": { "character_prefix": "@", "location_prefix": "#" },
+  "entities": {
+    "characters": {
+      "ivo_marr": {
+        "display_name": "Ivo Marr",
+        "aliases": ["Ivo", "Marr", "the lamplighter"],
+        "pronouns": ["he", "him", "his"],
+        "attributes": { "eyes": "grey" },
+        "notes": "Night lamplighter of the harbor. Carries the Tidelamp in his LEFT hand only."
+      },
+      "sela_quen": {
+        "display_name": "Sela Quen",
+        "aliases": ["Sela", "Quen", "the harbor pilot"],
+        "pronouns": ["she", "her", "hers"],
+        "attributes": { "eyes": "amber" },
+        "notes": "Harbor pilot. Sea-green tide coat. Salt-burn scar on her RIGHT forearm."
+      },
+      "tam_ro": {
+        "display_name": "Tam Ro",
+        "aliases": ["Tam"],
+        "pronouns": ["they", "them", "their"],
+        "attributes": { "eyes": "brown" },
+        "notes": "Clockwright apprentice in the Spire."
+      },
+      "warden_oskel": {
+        "display_name": "Warden Oskel",
+        "aliases": ["Oskel", "the Warden"],
+        "pronouns": ["he", "him", "his"],
+        "notes": "Keeper of the Spire of Hours. Has not left the Spire in forty years."
+      },
+      "mother_kestrel": {
+        "display_name": "Mother Kestrel",
+        "aliases": ["Kestrel"],
+        "pronouns": ["she", "her"],
+        "status": "deceased",
+        "notes": "Founder of the Accord. Died before the story opens; appears only in memory."
+      }
+    },
+    "locations": {
+      "glass_harbor": { "display_name": "Glass Harbor", "aliases": ["the harbor", "glass harbour"] },
+      "spire_of_hours": { "display_name": "Spire of Hours", "aliases": ["the Spire", "spire"] },
+      "lamplighter_quarter": { "display_name": "Lamplighter Quarter", "aliases": ["the quarter"] },
+      "drowned_market": { "display_name": "Drowned Market", "aliases": ["the market"] }
+    },
+    "items": {
+      "tidelamp": { "display_name": "Tidelamp", "aliases": ["tide lamp", "brass tidelamp"] }
+    }
+  },
+  "rules": [
+    {
+      "id": "tidelamp_left_hand",
+      "type": "side_lock",
+      "subject": "tidelamp",
+      "bearer": "ivo_marr",
+      "side": "left",
+      "body_parts": ["hand", "fist", "grip", "arm"],
+      "severity": "high",
+      "message": "The Tidelamp is carried in Ivo Marr's LEFT hand only.",
+      "fix": "move the Tidelamp to his LEFT hand"
+    },
+    {
+      "id": "sela_saltburn_right_forearm",
+      "type": "side_lock",
+      "subject": "salt-burn",
+      "bearer": "sela_quen",
+      "side": "right",
+      "body_parts": ["forearm", "arm", "wrist"],
+      "severity": "high",
+      "message": "Sela Quen's salt-burn scar is on her RIGHT forearm only.",
+      "fix": "put the salt-burn scar on her RIGHT forearm"
+    },
+    {
+      "id": "ivo_eye_color",
+      "type": "attribute_lock",
+      "entity": "ivo_marr",
+      "noun": "eyes",
+      "allowed": ["grey", "gray"],
+      "vocabulary": ["blue", "green", "brown", "hazel", "grey", "gray", "amber", "black", "violet", "red"],
+      "severity": "low",
+      "message": "Ivo Marr has grey eyes (canon lock).",
+      "fix": "restore his grey eyes"
+    },
+    {
+      "id": "sela_eye_color",
+      "type": "attribute_lock",
+      "entity": "sela_quen",
+      "noun": "eyes",
+      "allowed": ["amber"],
+      "vocabulary": ["blue", "green", "brown", "hazel", "grey", "gray", "amber", "black", "violet", "red"],
+      "severity": "low",
+      "message": "Sela Quen has amber eyes (canon lock).",
+      "fix": "restore her amber eyes"
+    },
+    {
+      "id": "tide_coat_owner",
+      "type": "exclusive_trait",
+      "owner": "sela_quen",
+      "phrases": ["tide coat", "sea-green coat"],
+      "severity": "medium",
+      "message": "The sea-green tide coat belongs to Sela Quen only.",
+      "fix": "keep the tide coat on Sela Quen"
+    },
+    {
+      "id": "no_firearms",
+      "type": "forbidden_term",
+      "terms": ["gun", "guns", "pistol", "rifle", "musket", "gunpowder"],
+      "severity": "high",
+      "message": "The Accord predates gunpowder — no firearms exist.",
+      "fix": "replace firearms with harpoons, crossbows or signal flares"
+    },
+    {
+      "id": "no_electric_light",
+      "type": "forbidden_term",
+      "patterns": ["\\belectric(al|ity)?\\b", "\\bneon\\b", "\\blight ?bulbs?\\b"],
+      "severity": "medium",
+      "message": "Light in the Accord is oil and tide-glass only; no electricity.",
+      "fix": "describe oil lamps or tide-glass glow"
+    },
+    {
+      "id": "no_onscreen_text",
+      "type": "forbidden_term",
+      "terms": ["readable text", "logo", "logos", "watermark", "subtitles", "caption"],
+      "unless": ["no readable text", "without text", "no logos"],
+      "severity": "medium",
+      "message": "Frames carry no readable text, logos or watermarks.",
+      "fix": "remove the text / logo from the frame"
+    },
+    {
+      "id": "warden_never_leaves_spire",
+      "type": "location_lock",
+      "entity": "warden_oskel",
+      "allowed_locations": ["spire_of_hours"],
+      "severity": "high",
+      "message": "Warden Oskel never leaves the Spire of Hours.",
+      "fix": "set the Warden's scene inside the Spire of Hours"
+    },
+    {
+      "id": "kestrel_is_deceased",
+      "type": "status_lock",
+      "entity": "mother_kestrel",
+      "framing": ["memory", "remembers", "remembered", "flashback", "portrait", "dream", "statue", "recalls"],
+      "severity": "high",
+      "message": "Mother Kestrel is dead before the story opens; she appears only in memory.",
+      "fix": "frame her as a memory, portrait or flashback"
+    }
+  ]
+}

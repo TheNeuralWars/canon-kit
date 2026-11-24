@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-24T08:31:36.896Z",
+  "rpc_host": "api.devnet.solana.com",
+  "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+  "asset_note": "self-minted devnet test token, no value",
+  "steps": [
+    {
+      "step": "fee_payer_balance",
+      "lamports": "0"
+    },
+    {
+      "step": "faucet_airdrop_failed",
+      "error": "devnet RPC faucet refused airdrop (HTTP error (410): Gone). Fund Gd46GMQxSg9oTG3HXKJp82iJn72jArQgV58yg2ZBAEcG with devnet SOL via https://faucet.solana.com (needs a GitHub sign-in) and re-run."
+    },
+    {
+      "step": "challenge_402",
+      "asset": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      "amount": "2000",
+      "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    },
+    {
+      "step": "official_client_built_signed_payment",
+      "x402Version": 2,
+      "payload_keys": [
+        "transaction"
+      ],
+      "tx_base64_len": 664
+    },
+    {
+      "step": "paywall_gate_with_official_facilitator",
+      "kind": "rejected",
+      "status": 402,
+      "reason": "invalid_exact_svm_recipient_ata_missing",
+      "message": "Simulation failed: \"InvalidAccountForFee\"; recipient ATA BTEmBRBkmiGVr8NDaXh8Dx24grEav7vRG9pNaNEySb47 was not found during diagnostic lookup"
+    }
+  ],
+  "cluster": "devnet",
+  "addresses": {
+    "fee_payer": "Gd46GMQxSg9oTG3HXKJp82iJn72jArQgV58yg2ZBAEcG",
+    "payer": "HDpJLacFyJ3zvWq4ZfL4Q6dRfSZ99ucxdGwkdG6nxVFU",
+    "pay_to": "2E7DskzLQy2aFsWAnfLLJFzP8PCaNEf364X8rA1VRY4z",
+    "mint": "8vi7kaNm3t5vAGbSBcB6jNKtJXnyrDpwBFMtpPt6BvU1"
+  },
+  "blocker": "devnet RPC faucet refused airdrop (HTTP error (410): Gone). Fund Gd46GMQxSg9oTG3HXKJp82iJn72jArQgV58yg2ZBAEcG with devnet SOL via https://faucet.solana.com (needs a GitHub sign-in) and re-run.",
+  "interop": "verify reached devnet and rejected the unfunded payment (expected); no settlement",
+  "result": "BLOCKED_NO_FAUCET_SOL"
+}
