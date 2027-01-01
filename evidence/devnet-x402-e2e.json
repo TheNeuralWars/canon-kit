@@ -99,7 +99,7 @@
   "explorer": "https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet",
   "balance_delta_pay_to": "2000",
   "result": "PASS",
-  "setup_note": "Fee payer funded by Nico with devnet SOL (faucet.solana.com) on 24 Nov 2026 ~10:05 Europe/Rome; airdrop signature not captured by this script. Setup txs below ran in the first attempt (10:0x), which then stopped at the client spend-control check (non-default asset) before any payment; the script was fixed to allow only this test mint capped at 2000 atomic units.",
+  "setup_note": "Fee payer funded via faucet.solana.com with devnet SOL (airdrop signature external to this script). Setup transactions created the devnet test mint and associated token accounts; client spend controls allow only this test mint capped at 2000 atomic units.",
   "signatures": [
     {
       "label": "create_test_mint",

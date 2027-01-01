@@ -5,6 +5,8 @@ dist/
 .env.*
 !.env.example
 # devnet keypairs live OUTSIDE the repo; never commit any keypair
+.keys/
+.keys
 *keypair*.json
 id.json
 .canon-kit/

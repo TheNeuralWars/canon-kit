@@ -1,60 +1,44 @@
 # STATUS — canon-kit v0.1.0
 
-REVIEW: approved (October, private) — `REVIEW_OCTOBER_CANONKIT_20261124.md` sha256 `2afc0c9af51198badd3b90f57cf4dfb580c134a13efc32807597f641007650d4`, 24 Nov 2026 09:42 Europe/Rome, reviewed HEAD `db6a408` / CI `45357665509`.
-> This approval covers the quality of the **private** kit only. It is **NOT OK A** (going public), and authorises no submissions, Nosana jobs or mainnet.
-Gate: Hermes CEO (QUALITY_BAR) · Decisions: Nico only
-Visibility: **PRIVATE** repo. Making it public = OK A (plan: week of 4 Jan 2027, after October review).
-Built: 24 Nov 2026 (Europe/Rome) by Hermes on the Goalchain VPS, under Nico's OK of 24 Nov 09:11 Rome (non-date-bound work).
+Current release: **`0.1.0`** (MIT open-source core; Solana devnet and offline test ledger only).
 
-Plan: `PLAN_SOLANA_FUNDING.md` **v4** (sha256 `f69b87b8a3b546788f8fb7f0c5fc4382bdf60094f51e73ab7246a49f3b82f6d9`). Originally built against v2 §2 / §5 / §9.2; scope unchanged.
+## Verified capabilities (`v0.1.0`)
 
-## Scope (open-source core only)
-
-| Piece | State | Mocked vs real |
+| Component | Status | Verification / Mode |
 |---|---|---|
-| Canon schema v1 + validator + canonical hash | done | real |
-| Checker (extracted from CanonGuard, now data-driven) | done | real, deterministic |
-| Agent policy (allowlist, path jail, realpath) | done | real |
-| x402 v2 paywall + idempotency + mainnet block | done | real codecs (`@x402/core` 2.32.0) |
-| Offline TestFacilitator (`canonkit:test`) | done | **test ledger, not a chain** |
-| Devnet facilitator (official `@x402/svm` exact) | done | **real devnet: verify isValid=true + settle success=true, finalized** (24 Nov 2026) |
-| Guarded remote facilitator (pay.sh / x402.org) | code + type-checked | not exercised live (no facilitator chosen; needs OK if it requires sign-up) |
-| Inference adapter mock / ollama-local / nosana | done | mock default; Ollama + Nosana tested only against local stubs; **no Nosana job posted, no Nosana call made** |
-| Nosana critic job definition | written (`nosana/job-canon-critic.json`) | not posted |
-| MPL Agent Registry connector | done | **real read-only devnet**; no registration |
-| Reference HTTP server + CLI | done | real |
-| Fictional sample canon "The Lantern Accord" | done | fictional, CC0 — no Neural Wars lore |
-
-NOT built (held for the Colosseum sprint, per plan §5): `canon_registry` Anchor program, editions, season pass, Living Canon UI.
+| Canon schema v1 + validator + canonical SHA-256 | Done | Real — cross-reference checks, alias collision checks, regex ReDoS screening, NFC-normalised canonical JSON hash |
+| Deterministic continuity checker | Done | Real, pure, deterministic — 6 rule types (`side_lock`, `attribute_lock`, `exclusive_trait`, `forbidden_term`, `location_lock`, `status_lock`) + unknown `@`/`#` tags, clause scoping, single-antecedent pronoun carry-over |
+| Agent tool policy & filesystem jail | Done | Real — allowlist (`list_canon`, `read_canon`), string path jail, symlink `realpath` containment check, 64 KB read cap |
+| x402 v2 paywall + idempotency + network guard | Done | Real codecs (`@x402/core` 2.32.0), anti-downgrade field pinning, replay cache, 409 cross-request reuse rejection, crash-resume without double settlement |
+| Offline `TestFacilitator` (`canonkit:test`) | Done | Offline ed25519 voucher test ledger (no blockchain, zero cost; used in CI and `npm run demo`) |
+| Solana devnet facilitator (`@x402/svm` exact) | Done | **Verified & settled live on Solana devnet** (`verify isValid: true`, `settle success: true`, finalized on-chain) |
+| Guarded remote HTTP facilitator | Implemented | Code + unit tests (`/supported` verified against devnet exact scheme before forwarding); no third-party hosted facilitator pinned by default |
+| Inference adapters (`mock` · `ollama-local` · `nosana`) | Done | `mock` deterministic default; `ollama-local` (loopback-guarded) and `nosana` (paid-guarded via `CANON_KIT_ALLOW_PAID_INFERENCE=1`) verified against local HTTP stubs |
+| Nosana critic job definition | Written | Validated JSON job definition (`nosana/job-canon-critic.json`); never auto-submitted by `canon-kit` |
+| MPL Agent Registry connector | Done | **Live read-only Solana devnet** — program status, v2/v1 identity PDA lookup, sample identities, metadata builder |
+| Reference HTTP server, CLI & 1-command demo | Done | Real `node:http` server, `canon-kit` CLI, and `npm run demo` offline x402 e2e walkthrough |
+| Sample canon ("The Lantern Accord") | Done | Fictional world (`examples/lantern-accord/canon.json`), dedicated to the public domain under CC0 1.0 (`examples/LICENSE`) |
 
 ## Evidence (`evidence/`)
 
-- `test-run.txt` — `npm test`: **162 tests, 162 pass, 0 fail** (after P2-1; was 157 at review) (Node 22, VPS). Mutation checks: removing requirement pinning fails 2 tests; disabling pronoun carry-over fails 1.
-- `smoke-test-mode.txt` — server smoke: `/health`, 402 + `PAYMENT-REQUIRED`, demo agent pays → 200 + settlement → replay (no 2nd charge) → 409 on reuse.
-- `registry-probe.json` — live devnet, read-only: both MPL Agent Registry programs executable; 3 identities sampled; PDA lookup matches on-chain identity.
-- `devnet-x402-e2e.json` — **`result: PASS`** (24 Nov 2026, ~10:10 Europe/Rome). Real Solana devnet (genesis-checked), official `@x402/svm` client + facilitator. Unpaid → 402; facilitator verify `isValid: true`; settle `success: true`; payer 10.000000 → 9.998000 ckUSD-dev, payTo 0 → 0.002000 (finalized); replay of the same payment → 200 from cache (no new tx); reuse for a different request → 409. Asset is a self-minted devnet test token (no value; no Circle USDC needed). Client spend controls allow only that mint, capped at the 2000-unit price. No MPL Agent Registry registration.
-  - create test mint: https://explorer.solana.com/tx/NpBzMure9FpWau9kNaosiyFmBS1QyHf9KSTg76ty3MPdWQuADBFaiQWnd5KNGRpPLhTKsQFWr22HFxuzs9oL9h4?cluster=devnet
-  - create ATAs + mint 10: https://explorer.solana.com/tx/2KREw8QyScC3wxtpCxQ4mN19XwGDp25qVVoNrFoP7GsUWeU16oqddrmFUnekowE87i7qq6WbwXWqs4bq4fybbfQJ?cluster=devnet
-  - x402 settlement: https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet
+- [`evidence/test-run.txt`](evidence/test-run.txt) — `npm test`: **162 tests, 32 suites, 162 pass, 0 fail** (offline, no private keys, no network required).
+- [`evidence/smoke-test-mode.txt`](evidence/smoke-test-mode.txt) — HTTP server smoke test in `PAYMENT_MODE=test`: `/health` → `402` + `PAYMENT-REQUIRED` → signed voucher → `200` + `PAYMENT-RESPONSE` → cached replay (`200`, no second charge) → cross-request reuse (`409`).
+- [`evidence/registry-probe.json`](evidence/registry-probe.json) — live read-only Solana devnet probe confirming both MPL Agent Registry programs (`1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p` and `TLREGni9ZEyGC3vnPZtqUh95xQ8oPqJSvNjvB7FGK8S`) are deployed and executable, with sample v2 identity PDA lookups.
+- [`evidence/devnet-x402-e2e.json`](evidence/devnet-x402-e2e.json) — **`result: PASS`** on live Solana devnet (genesis-hash verified) using the official `@x402/svm` exact client and facilitator with a valueless self-minted devnet test token (`ckUSD-dev`, mint `8vi7kaNm3t5vAGbSBcB6jNKtJXnyrDpwBFMtpPt6BvU1`), client spend controls capped at `2000` atomic units, finalized balance delta (`10.000000` → `9.998000` payer, `0` → `0.002000` payee), cached replay (`200`), and cross-request reuse rejection (`409`):
+  - Create devnet test mint: [Explorer (`NpBzMure…`)](https://explorer.solana.com/tx/NpBzMure9FpWau9kNaosiyFmBS1QyHf9KSTg76ty3MPdWQuADBFaiQWnd5KNGRpPLhTKsQFWr22HFxuzs9oL9h4?cluster=devnet)
+  - Create ATAs + mint 10 `ckUSD-dev`: [Explorer (`2KREw8Qy…`)](https://explorer.solana.com/tx/2KREw8QyScC3wxtpCxQ4mN19XwGDp25qVVoNrFoP7GsUWeU16oqddrmFUnekowE87i7qq6WbwXWqs4bq4fybbfQJ?cluster=devnet)
+  - x402 payment settlement: [Explorer (`59N4Q1y2…`)](https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet)
 
-## Blockers / open items
+## What is NOT in v0
 
-1. ~~Devnet SOL~~ — resolved: Nico funded the fee payer `Gd46GMQxSg9oTG3HXKJp82iJn72jArQgV58yg2ZBAEcG` with 5 devnet SOL (24 Nov, 10:05 Europe/Rome); e2e PASS. Remaining: ~4.996 devnet SOL.
-2. **Ollama** is not installed on the VPS (and the root disk is full), so `ollama-local` was not run against a real model.
-3. Facilitator choice (self-host vs pay.sh sandbox) for the grant demo — decide before Jan.
+- **No Solana mainnet (or testnet) support:** `assertNonMainnet` and `assertDevnetRpc` hard-block everything except Solana devnet (`solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1`) and the offline `canonkit:test` ledger. No real USDC or real-value funds are used.
+- **No on-chain registry writes:** the MPL Agent Registry module is strictly read-only in v0. No agent registration transactions or custom Anchor canon-registry programs are included yet.
+- **No live Nosana job submission:** `canon-kit` generates and validates `nosana/job-canon-critic.json` and talks to user-supplied endpoints when `CANON_KIT_ALLOW_PAID_INFERENCE=1`, but contains no job-posting or wallet-spending code.
+- **No Docker/OS container sandbox:** `ReadOnlyCanonFs` enforces an in-process tool allowlist, lexical path jail, symlink `realpath` containment check, and 64 KB file cap rather than OS/container isolation.
+- **Single-process default idempotency store:** `MemoryIdempotencyStore` is in-memory; multi-instance deployments should supply a persistent `IdempotencyStore` implementation (Redis/SQL).
 
-## Safety checklist
+## Public Roadmap
 
-- [x] Repo created `--private`; nothing public.
-- [x] Devnet only: network allowlist = Solana devnet + offline `canonkit:test`; mainnet **and testnet** refused (allowlist + RPC genesis check). Testnet removed after October P2-1; no technical reason to keep it.
-- [x] Zero spend: no Nosana jobs, no paid RPC, no purchases.
-- [x] Devnet keypairs outside the repo (`/data/work/.canon-kit-devnet-keys`, 0700/0600); never printed.
-- [x] `scripts/secret-scan.sh` clean before push; also in CI.
-- [x] Sample canon fictional; no Neural Wars canon, no EPUB, no teaser.
-- [x] No revenue-share or investment language.
-
-## Review follow-ups (October P2s)
-
-- P2-1 done: Solana testnet removed from the allowlist; testnet requirements and testnet RPCs are refused (tests added; THREAT_MODEL T6, ARCHITECTURE, README updated).
-- P2-2 done: plan reference updated to v4; October approval recorded above.
-- P2-3 open (non-blocking): a short `examples/LICENSE` (CC0) notice before publishing — to do at OK A.
+- **Milestone 1 — Core Kit v1:** freeze Canon Schema v1 and canonical hash specification with cross-language test vectors, richer CLI authoring diagnostics, and a hardened read-only container deployment recipe (`Dockerfile`).
+- **Milestone 2 — Payments & Middleware:** Express / Node middleware adapter (`@x402/express` compatibility), persistent `IdempotencyStore` implementation (SQLite/Redis), and public hosted devnet sandbox endpoint.
+- **Milestone 3 — Discovery, GPU Critic & Adoption:** opt-in MPL Agent Registry write/registration helper on devnet, live Nosana GPU critic benchmarks against open-weight models (`gemma3`, `qwen2.5`), and starter templates for interactive fiction and game worlds.

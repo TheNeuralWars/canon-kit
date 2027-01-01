@@ -1,15 +1,40 @@
 /**
  * Throwaway DEVNET keypairs for canon-kit scripts. Stored OUTSIDE the repo
- * (default /data/work/.canon-kit-devnet-keys, override CANON_KIT_KEY_DIR),
+ * (set CANON_KIT_KEY_DIR, defaults to ~/.canon-kit/devnet-keys; paths inside
+ * REPO_ROOT such as ./.keys are refused before any directory or file is created),
  * dir 0700 / files 0600. Secret bytes are never printed — only public addresses.
  * These keys only ever hold faucet SOL and a self-minted test token (no value).
  */
 import { generateKeyPairSync } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { loadDevnetKeypair } from '../src/server/config.js';
+import { homedir } from 'node:os';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { REPO_ROOT, loadDevnetKeypair } from '../src/server/config.js';
 
-export const KEY_DIR = process.env.CANON_KIT_KEY_DIR ?? '/data/work/.canon-kit-devnet-keys';
+function resolveKeyDir(raw?: string): string {
+  if (!raw) return join(homedir(), '.canon-kit', 'devnet-keys');
+  if (raw === '~') return homedir();
+  if (raw.startsWith('~/')) return join(homedir(), raw.slice(2));
+  return resolve(raw);
+}
+
+export function assertKeyDirOutsideRepo(dir: string): string {
+  const abs = resolve(dir);
+  const rel = relative(REPO_ROOT, abs);
+  if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
+    throw new Error('refusing a keypair directory inside the repository; set CANON_KIT_KEY_DIR outside the repo');
+  }
+  return abs;
+}
+
+export const KEY_DIR = resolveKeyDir(process.env.CANON_KIT_KEY_DIR);
+
+function ensureKeyDir(): string {
+  const dir = assertKeyDirOutsideRepo(KEY_DIR);
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  chmodSync(dir, 0o700);
+  return dir;
+}
 
 function fresh64(): Uint8Array {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
@@ -19,9 +44,8 @@ function fresh64(): Uint8Array {
 }
 
 export function devnetKey(name: 'fee-payer' | 'payer' | 'pay-to' | 'mint'): { path: string; bytes: Uint8Array } {
-  if (!existsSync(KEY_DIR)) mkdirSync(KEY_DIR, { recursive: true, mode: 0o700 });
-  chmodSync(KEY_DIR, 0o700);
-  const path = join(KEY_DIR, `devnet-${name}.json`);
+  const dir = ensureKeyDir();
+  const path = join(dir, `devnet-${name}.json`);
   if (!existsSync(path)) {
     writeFileSync(path, JSON.stringify([...fresh64()]), { mode: 0o600 });
   }
@@ -29,9 +53,11 @@ export function devnetKey(name: 'fee-payer' | 'payer' | 'pay-to' | 'mint'): { pa
 }
 
 export function readState(): Record<string, string> {
-  const p = join(KEY_DIR, 'state.json');
+  const dir = assertKeyDirOutsideRepo(KEY_DIR);
+  const p = join(dir, 'state.json');
   return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {};
 }
 export function writeState(s: Record<string, string>) {
-  writeFileSync(join(KEY_DIR, 'state.json'), JSON.stringify(s, null, 2), { mode: 0o600 });
+  const dir = ensureKeyDir();
+  writeFileSync(join(dir, 'state.json'), JSON.stringify(s, null, 2), { mode: 0o600 });
 }

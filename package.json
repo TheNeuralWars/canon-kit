@@ -1,9 +1,29 @@
 {
   "name": "canon-kit",
   "version": "0.1.0",
-  "description": "Open-source canon toolkit for story worlds: deterministic continuity checker, read-only agent policy, x402 pay-per-query middleware (devnet/test only), pluggable inference (mock / Ollama / Nosana) and a read-only MPL Agent Registry connector.",
+  "description": "Open-source canon toolkit for story worlds: deterministic continuity checker, read-only agent policy, x402 v2 pay-per-query (Solana devnet & offline test), pluggable inference (mock / local Ollama / Nosana) and a read-only MPL Agent Registry connector.",
   "license": "MIT",
-  "private": true,
+  "private": false,
+  "author": "Nico Pez <nico@goalworld.fun>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheNeuralWars/canon-kit.git"
+  },
+  "homepage": "https://github.com/TheNeuralWars/canon-kit#readme",
+  "bugs": {
+    "url": "https://github.com/TheNeuralWars/canon-kit/issues"
+  },
+  "keywords": [
+    "canon",
+    "continuity",
+    "storytelling",
+    "ai-agents",
+    "x402",
+    "solana",
+    "nosana",
+    "metaplex",
+    "typescript"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -27,13 +47,20 @@
     "nosana",
     "docs",
     "README.md",
-    "LICENSE"
+    "STATUS.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md"
   ],
   "scripts": {
+    "prepublishOnly": "npm run scan:secrets && npm run typecheck && npm run build && npm test",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test --test-reporter=spec \"test/**/*.test.ts\"",
     "test:ci": "node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/junit.xml \"test/**/*.test.ts\"",
+    "demo": "tsx scripts/demo.ts",
     "serve": "tsx src/server/main.ts",
     "cli": "tsx src/cli/index.ts",
     "scan:secrets": "bash scripts/secret-scan.sh",
