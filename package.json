@@ -1,6 +1,6 @@
 {
   "name": "canon-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source canon toolkit for story worlds: deterministic continuity checker, read-only agent policy, x402 v2 pay-per-query (Solana devnet & offline test), pluggable inference (mock / local Ollama / Nosana) and a read-only MPL Agent Registry connector.",
   "license": "MIT",
   "private": false,
@@ -22,7 +22,10 @@
     "solana",
     "nosana",
     "metaplex",
-    "typescript"
+    "typescript",
+    "provenance",
+    "merkle",
+    "creator-economy"
   ],
   "type": "module",
   "engines": {
@@ -39,7 +42,9 @@
     "./inference": "./dist/inference/index.js",
     "./x402": "./dist/x402/index.js",
     "./registry": "./dist/registry/index.js",
-    "./server": "./dist/server/index.js"
+    "./server": "./dist/server/index.js",
+    "./provenance": "./dist/provenance/index.js",
+    "./scaffold": "./dist/scaffold/index.js"
   },
   "files": [
     "dist",

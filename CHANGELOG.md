@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+### Added
+- **Merkle Batch Provenance & Soulbound Compute Vouchers (`canon-kit/provenance`):** RFC-6962 domain-separated SHA-256 Merkle batching (`buildProvenanceBatch`, `verifyProvenanceReceipt`, `encodeSolanaAnchorMemo` `<566B` for up to 10,000 authorship/continuity receipts per Solana Devnet anchor with on-chain PII email rejection) plus Ed25519-signed non-transferable closed-loop compute grant vouchers (`issueComputeVoucher`, `verifyComputeVoucher` with `transferable: false`, `cash_value: 0`).
+- **Personal World-Builder Compiler (`canon-kit/scaffold` + CLI `canon-kit scaffold <brief.json>`):** deterministically compiles a creator's structured character/location/rule brief into a schema-validated `canon-kit/canon@1` bundle, canonical `canon_hash`, Nosana GPU critic job definition, and MPL Agent Registry metadata card.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

@@ -4,7 +4,7 @@
 
 canon-kit is an open-source (MIT) toolkit for *living canons*: a JSON canon bundle, a deterministic continuity checker, a read-only agent tool policy, an **x402 v2** pay-per-query gate (Solana devnet and offline test ledger only in v0), pluggable advisory inference (`mock` · local `Ollama` · `Nosana`), and a read-only **MPL Agent Registry** connector.
 
-> **Status:** `v0.1.0` · open-source core (see [STATUS.md](STATUS.md)). Devnet and offline test ledger only — mainnet and testnet are hard-blocked in code. The bundled canon is a **fictional sample** ("The Lantern Accord", CC0), not any real IP.
+> **Status:** `v0.2.0` · open-source core (see [STATUS.md](STATUS.md)). Devnet and offline test ledger only — mainnet and testnet are hard-blocked in code. The bundled canon is a **fictional sample** ("The Lantern Accord", CC0), not any real IP.
 
 ## 30-second tour
 
@@ -59,7 +59,7 @@ console.log(report.verdict, report.report_hash);
 git clone https://github.com/TheNeuralWars/canon-kit.git
 cd canon-kit
 npm ci
-npm test                       # 162 tests, offline, no keys, no network
+npm test                       # 172 tests, offline, no keys, no network
 npm run demo                   # 1-command x402 e2e demo: 402 → paid 200 REVISE → 200 replay → 409 reuse
 npm run cli -- check "Ivo raises the Tidelamp in his right hand. A pistol gleams."
 ```
@@ -120,6 +120,8 @@ Verified on Solana devnet: **PASS** — on-chain settlement tx [`59N4Q1y2Qfan9rG
 | `canon-kit/inference` | `mock` (deterministic) · `ollama-local` (loopback only) · `nosana` (paid-guarded; Ollama or OpenAI protocol) + Nosana job definition builder/validator | mock default; Ollama/Nosana tested against local stubs |
 | `canon-kit/x402` | x402 **v2** paywall (official `@x402/core` codecs), anti-downgrade pinning, idempotency/replay, crash-resume, mainnet hard-block + RPC genesis check, devnet facilitator (official `@x402/svm`), guarded remote facilitator, offline `TestFacilitator` | test ledger in CI; **devnet verify + settle PASS** ([tx `59N4Q1y2…`](https://explorer.solana.com/tx/59N4Q1y2Qfan9rGw6VQXpU6UJJKGhHRptF2MpmdZzV7CnxcrSF1kHBDb9fC9YwvHXsWz4YaUoZjrnKzJyWE3CQ84?cluster=devnet)) |
 | `canon-kit/registry` | MPL Agent Registry: program status, identity PDA lookup (v2→v1), sample identities, agent metadata builder | real read-only devnet; **no registration** |
+| `canon-kit/provenance` | RFC-6962 SHA-256 Merkle batch provenance (up to 10k authorship/continuity receipts per Solana Devnet memo anchor, zero PII) + Ed25519 soulbound closed-loop compute vouchers (`transferable: false`, `cash_value: 0`) | real |
+| `canon-kit/scaffold` | Personal World-Builder compiler (`canon-kit scaffold <brief.json>`): compiles any creator brief into a validated `canon@1` bundle, `canon_hash`, Nosana critic job, and MPL agent card | real |
 | `canon-kit/server` | `node:http` reference server (`/health`, `/v1/canon`, `/v1/policy`, `/v1/canon/check`) | real |
 
 ## What is NOT in v0

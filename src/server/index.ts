@@ -9,7 +9,7 @@ import { canonicalize, sha256Hex } from '../schema/hash.js';
 import type { Paywall } from '../x402/paywall.js';
 import type { TestFacilitator } from '../x402/test-facilitator.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const MAX_BODY = 32 * 1024;
 
 export interface ServerDeps {

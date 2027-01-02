@@ -6,6 +6,7 @@ import { buildCriticJobDefinition } from '../inference/nosana.js';
 import { registryProgramStatus } from '../registry/index.js';
 import { hashCanonical, validateCanon } from '../schema/index.js';
 import { DEFAULT_CANON } from '../server/config.js';
+import { scaffoldPersonalWorld } from '../scaffold/index.js';
 
 const USAGE = `canon-kit <command>
 
@@ -14,6 +15,7 @@ const USAGE = `canon-kit <command>
   check [--canon file] "<prompt>"  run the deterministic checker, print JSON report
   nosana-job [model]               print the critic job definition (never posts it)
   registry-status [rpcUrl]         read-only MPL Agent Registry program check (devnet)
+  scaffold <brief.json>            compile a creator brief into canon@1 + Nosana job + agent card
 `;
 
 function readCanon(path?: string) {
@@ -53,6 +55,12 @@ async function main(argv: string[]): Promise<number> {
     case 'registry-status':
       console.log(JSON.stringify(await registryProgramStatus(rest[0]), null, 2));
       return 0;
+    case 'scaffold': {
+      if (!rest[0]) { console.error(USAGE); return 2; }
+      const brief = JSON.parse(readFileSync(rest[0], 'utf8'));
+      console.log(JSON.stringify(scaffoldPersonalWorld(brief), null, 2));
+      return 0;
+    }
     default:
       console.error(USAGE);
       return cmd ? 2 : 0;

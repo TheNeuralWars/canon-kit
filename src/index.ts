@@ -6,3 +6,5 @@ export * from './x402/index.js';
 export * from './registry/index.js';
 export { runCanonAgent, planToolCalls } from './agent/index.js';
 export { createCanonServer, VERSION } from './server/index.js';
+export * from './provenance/index.js';
+export * from './scaffold/index.js';

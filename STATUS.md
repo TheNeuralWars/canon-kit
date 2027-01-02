@@ -1,8 +1,8 @@
-# STATUS — canon-kit v0.1.0
+# STATUS — canon-kit v0.2.0
 
-Current release: **`0.1.0`** (MIT open-source core; Solana devnet and offline test ledger only).
+Current release: **`0.2.0`** (MIT open-source core; Solana devnet and offline test ledger only).
 
-## Verified capabilities (`v0.1.0`)
+## Verified capabilities (`v0.2.0`)
 
 | Component | Status | Verification / Mode |
 |---|---|---|
@@ -17,6 +17,8 @@ Current release: **`0.1.0`** (MIT open-source core; Solana devnet and offline te
 | Nosana critic job definition | Written | Validated JSON job definition (`nosana/job-canon-critic.json`); never auto-submitted by `canon-kit` |
 | MPL Agent Registry connector | Done | **Live read-only Solana devnet** — program status, v2/v1 identity PDA lookup, sample identities, metadata builder |
 | Reference HTTP server, CLI & 1-command demo | Done | Real `node:http` server, `canon-kit` CLI, and `npm run demo` offline x402 e2e walkthrough |
+| Merkle batch provenance & soulbound compute vouchers (`canon-kit/provenance`) | Done | Real — RFC-6962 SHA-256 Merkle trees (up to 10k receipts/anchor), `<566B` Solana Devnet Memo encoder, PII email rejection, Ed25519 non-transferable closed-loop compute grant vouchers |
+| Personal World-Builder compiler (`canon-kit/scaffold`) | Done | Real — deterministic brief-to-`canon@1` compiler + Nosana critic job + MPL agent manifest (`canon-kit scaffold`) |
 | Sample canon ("The Lantern Accord") | Done | Fictional world (`examples/lantern-accord/canon.json`), dedicated to the public domain under CC0 1.0 (`examples/LICENSE`) |
 
 ## Evidence (`evidence/`)
